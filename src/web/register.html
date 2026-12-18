@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Design adapted from minecrauth, (c) 2026 Achetronic, Apache-2.0. See licenses/CREDITS.txt. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcauthd register</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="app-header"><div class="container"><span class="font-pixel gold-text brand">mcauthd</span></div></header>
+<main class="container">
+<span class="eyebrow">New player</span><h1 class="title">Create account</h1><p id="msg"></p>
+<section class="panel"><form id="register"><input class="input" name="username" placeholder="Player name" required><input class="input" name="password" type="password" placeholder="Password (8+ characters)" autocomplete="new-password" required><input class="input" name="again" type="password" placeholder="Password again" autocomplete="new-password" required><input class="input" name="invite" id="invite" placeholder="Invite code" hidden><div class="row"><button class="btn btn-primary">Create account</button><a class="btn" href="web">Back to sign in</a></div></form></section>
+</main>
+<script>
+var $=function(id){return document.getElementById(id)};
+function say(t){$('msg').textContent=t||''}
+function call(path,body){
+ var o={headers:{}};
+ if(body){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+ return fetch(path,o).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):{};if(!r.ok)throw new Error(j.errorMessage||r.status);return j})})
+}
+function fail(e){say(e.message)}
+var code=new URLSearchParams(location.search).get('invite')||'';
+$('register').onsubmit=function(e){e.preventDefault();say('');var f=this;
+ if(f.password.value!==f.again.value){say('The passwords do not match.');return}
+ call('web/api/register',{username:f.username.value,password:f.password.value,invite:f.invite.value}).then(function(){location.href='web?registered'}).catch(fail);
+};
+call('web/api/info'+(code?'?invite='+encodeURIComponent(code):'')).then(function(i){
+ if(!i.registration&&!i.invites&&!code){location.replace('web');return}
+ var box=$('invite');
+ if(code&&i.inviteValid){box.value=code;say('You have been invited. Choose a name and password.');return}
+ if(code)say('That invite link is wrong, used or expired.');
+ box.hidden=i.registration&&!i.invite;box.required=!i.registration||i.invite;
+}).catch(fail);
+</script></body></html>

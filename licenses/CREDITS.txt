@@ -1,0 +1,16 @@
+Web page styling is adapted from minecrauth (https://github.com/achetronic/minecrauth, commit 2245e47),
+Copyright 2026 Achetronic, Apache License 2.0 (minecrauth-Apache-2.0.txt).
+Changes: the three style sheets were merged into style.css, the font address changed, unused parts
+kept, and mcauthd-specific rules added at the end. No minecrauth logo or code is used.
+
+font.woff2 is Press Start 2P, SIL Open Font License 1.1 (PressStart2P-OFL.txt).
+
+skinview3d.js is the skinview3d bundle as shipped by minecrauth, unchanged. It contains skinview3d and
+skinview-utils (MIT, skinview3d-MIT.txt, skinview-utils-MIT.txt) and three.js (MIT, threejs-MIT.txt).
+
+agent/authlib-injector.jar is authlib-injector 1.2.8 by yushijinhun and contributors, unaltered
+(git commit 5437f5b). AGPL-3.0 with the AUTHLIB-INJECTOR exception, which permits bundling the
+unaltered binary and loading it as a Java agent. Source: https://github.com/yushijinhun/authlib-injector
+
+skin/default-skin.png is the Steve skin, Minecraft artwork owned by Mojang/Microsoft. It was added by
+the server owner and is not covered by any licence above.

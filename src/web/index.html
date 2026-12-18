@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Design adapted from minecrauth, (c) 2026 Achetronic, Apache-2.0. See licenses/CREDITS.txt. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcauthd account</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="app-header"><div class="container"><span class="font-pixel gold-text brand">mcauthd</span></div></header>
+<main class="container">
+<span class="eyebrow">Dashboard</span><h1 class="title">Your account</h1><p id="msg"></p>
+<div id="out">
+ <section class="panel"><h2 class="sub">Sign in</h2><form id="login"><input class="input" name="u" placeholder="Player name" required><input class="input" name="p" type="password" placeholder="Password" required><div class="row"><button class="btn btn-primary">Sign in</button><a class="btn" id="regbtn" href="register" hidden>Register</a></div></form></section>
+</div>
+<div id="in" hidden>
+ <p>Signed in as <b id="who"></b> <button id="logout" class="btn">Sign out</button></p>
+ <section class="panel" id="previewbox"><h2 class="sub">Appearance</h2><div id="preview" hidden></div><p id="noskin" class="muted-text">No skin or cape yet.</p></section>
+ <section class="panel" id="skinbox"><h2 class="sub">Skin</h2><img class="skin" id="skinimg" alt="Your skin file"><form id="skin"><input type="file" accept="image/png" required><label class="checkbox-container"><input type="checkbox" id="slim"><span class="checkbox-box"></span><span>Slim arms</span></label><div class="row"><button class="btn btn-primary">Upload skin</button><button type="button" class="btn btn-danger" data-remove="skin-remove">Remove</button></div></form></section>
+ <section class="panel" id="capebox"><h2 class="sub">Cape</h2><img class="skin" id="capeimg" alt="Your cape file"><form id="cape"><input type="file" accept="image/png" required><div class="row"><button class="btn btn-primary">Upload cape</button><button type="button" class="btn btn-danger" data-remove="cape-remove">Remove</button></div></form></section>
+ <section class="panel" id="invbox" hidden><h2 class="sub">Invitations</h2><p class="muted-text">Each link creates one account.</p>
+  <form id="invite"><label class="form-group field" id="invtime" hidden>Expires in (minutes, 0 = never)<input class="input" name="minutes" type="number" min="0" max="9999999" value="10080" required></label><p class="muted-text" id="invlasts" hidden></p><div class="row"><button class="btn btn-primary">Make invite</button></div></form>
+  <input class="input" id="invlink" readonly hidden><div class="table-container mt-3"><table class="table"><tbody id="invrows"></tbody></table></div></section>
+ <section class="panel"><h2 class="sub">Change password</h2><form id="password"><input class="input" name="old" type="password" placeholder="Current password" required><input class="input" name="new" type="password" placeholder="New password" required><div class="row"><button class="btn btn-primary">Change</button></div></form></section>
+</div>
+<p>Launcher server address: <code id="api"></code></p>
+</main>
+<script src="preview.js"></script>
+<script src="invites.js"></script>
+<script>
+var $=function(id){return document.getElementById(id)},token=null,info={};
+function say(t){$('msg').textContent=t||''}
+function call(path,body){
+ var o={headers:{}};
+ if(token)o.headers.Authorization='Bearer '+token;
+ if(body){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+ return fetch(path,o).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):{};if(!r.ok)throw new Error(j.errorMessage||r.status);return j})})
+}
+function fail(e){say(e.message)}
+function show(){$('out').hidden=!!token;$('in').hidden=!token}
+function refresh(){return call('web/api/me').then(function(m){
+ $('who').textContent=m.name;
+ var s=m.textures.SKIN,c=m.textures.CAPE;
+ /* relative addresses, so the browser treats the images as part of this site */
+ function near(t){return t?'texture/'+t.url.split('/texture/')[1]:null}
+ [['skinimg',near(s)],['capeimg',near(c)]].forEach(function(p){if(p[1])$(p[0]).src=p[1];else $(p[0]).removeAttribute('src');$(p[0]).hidden=!p[1]});
+ $('noskin').hidden=!!(s||c);
+ loadInvites().catch(fail);
+ Preview.show($('preview'),[$('skinimg'),$('capeimg')],near(s),near(c),!!(s&&s.metadata&&s.metadata.model==='slim'));
+})}
+function loadInvites(){return call('web/api/invites').then(function(v){
+ $('invbox').hidden=!v.allowed;$('invlink').hidden=true;
+ $('invtime').hidden=!v.chooseTime;$('invlasts').hidden=v.chooseTime;
+ $('invlasts').textContent=v.minutes?'Invites you make are valid for '+v.minutes+' minutes.':'Invites you make do not expire.';
+ Invite.rows($('invrows'),v.list,false,function(code){return v.linkBase?v.linkBase+'/register?invite='+code:new URL('register?invite='+code,location.href).href},
+  function(link){Invite.copy($('invlink'),link,say)},function(code){call('web/api/invite-revoke',{code:code}).then(function(r){say(r.errorMessage);return loadInvites()}).catch(fail)});
+ return v;
+})}
+function form(id,fn){$(id).onsubmit=function(e){e.preventDefault();say('');fn(this).catch(fail)}}
+form('invite',function(f){return call('web/api/invite-create',{minutes:String(f.minutes.value)}).then(function(r){return loadInvites().then(function(v){
+ Invite.copy($('invlink'),v.linkBase?v.linkBase+'/register?invite='+r.code:new URL('register?invite='+r.code,location.href).href,say)})})});
+form('login',function(f){return call('auth/authenticate',{username:f.u.value,password:f.p.value}).then(function(r){token=r.accessToken;f.reset();show();return refresh()})});
+function upload(kind){form(kind,function(f){
+ var file=f.querySelector('[type=file]').files[0];
+ if(file.size>65536)return Promise.reject(new Error('That file is too large.'));
+ return new Promise(function(ok){var rd=new FileReader();rd.onload=function(){ok(rd.result.split(',')[1])};rd.readAsDataURL(file)})
+  .then(function(b){return call('web/api/'+kind,{png:b,slim:$('slim').checked})}).then(function(r){say(r.errorMessage);f.reset();return refresh()});
+})}
+upload('skin');upload('cape');
+Array.prototype.forEach.call(document.querySelectorAll('[data-remove]'),function(b){b.onclick=function(){call('web/api/'+b.getAttribute('data-remove'),{}).then(refresh).catch(fail)}});
+form('password',function(f){return call('web/api/password',{old:f.old.value,'new':f['new'].value}).then(function(r){f.reset();token=null;show();say(r.errorMessage)})});
+$('logout').onclick=function(){call('auth/invalidate',{accessToken:token}).catch(fail);token=null;show()};
+if(location.search==='?registered')say('Account created. You can sign in now.');
+call('web/api/info').then(function(i){info=i;$('api').textContent=i.apiUrl;$('regbtn').hidden=!(i.registration||i.invites);if(!i.registration)$('regbtn').textContent='I have an invite';$('skinbox').hidden=!i.skins;$('capebox').hidden=!i.capes;$('cape').hidden=!i.capeUpload}).catch(fail);
+</script></body></html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<!-- Design adapted from minecrauth, (c) 2026 Achetronic, Apache-2.0. See licenses/CREDITS.txt. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcauthd admin</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="app-header"><div class="container"><span class="font-pixel gold-text brand">mcauthd</span></div></header>
+<main class="container">
+<span class="eyebrow">Administration</span><h1 class="title">Server management</h1><p id="msg"></p>
+<section id="out" class="panel"><form id="login"><div class="row"><input class="input" name="u" placeholder="Admin name" required><input class="input" name="p" type="password" placeholder="Password" required><button class="btn btn-primary">Sign in</button></div></form>
+<p>To make an account an administrator, type <code>admin &lt;name&gt;</code> in the server console.</p></section>
+<div id="in" hidden>
+<nav><button class="nav-link" data-tab="accounts">Accounts</button><button class="nav-link" data-tab="settings">Settings</button><button class="nav-link" data-tab="discovery">Discovery</button><button class="nav-link" data-tab="invites">Invites</button><button class="nav-link" data-tab="minecraft">Minecraft</button><button class="nav-link" data-tab="backups">Backups</button><button class="nav-link" data-tab="log">Log</button><button class="nav-link" data-tab="server">Server</button><a class="btn" id="site" target="_blank" rel="noopener" hidden>Open user site</a><button class="btn" id="logout">Sign out</button></nav>
+
+<div id="accounts" class="tab">
+ <section class="panel"><form id="add"><div class="row"><input class="input" name="n" placeholder="New player name" required><input class="input" name="p" type="password" placeholder="Password (8+)" autocomplete="new-password" required><button class="btn btn-primary">Add account</button></div></form></section>
+ <section class="panel"><input class="input" id="find" placeholder="Search accounts"><div class="table-container mt-3"><table class="table"><thead><tr><th>Name</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+ <section class="panel" id="edit" hidden><button type="button" class="btn close-x" id="eclose" title="Close" aria-label="Close this account">X</button><h2 class="sub gold-text" id="ename"></h2><p><code id="eid"></code></p>
+  <div id="preview" hidden></div>
+  <p><img class="thumb" id="eskin" alt="skin"> <img class="thumb" id="ecape" alt="cape"></p>
+  <p><button class="btn" data-op="rename">Rename</button> <button class="btn" data-op="password">Set password</button> <button class="btn" data-op="signout">Sign out everywhere</button>
+  <button class="btn" data-op="disable">Disable</button> <button class="btn" data-op="enable">Enable</button>
+  <button class="btn" data-op="admin">Make admin</button> <button class="btn" data-op="unadmin">Remove admin</button> <button class="btn btn-danger" data-op="delete">Delete</button></p>
+  <p>Skin <input type="file" id="fskin" accept="image/png"> <label class="checkbox-container"><input type="checkbox" id="slim"><span class="checkbox-box"></span><span>Slim arms</span></label> <button class="btn" data-op="unskin">Remove skin</button></p>
+  <p>Cape <input type="file" id="fcape" accept="image/png"> <button class="btn" data-op="uncape">Remove cape</button></p>
+ </section>
+</div>
+
+<div id="settings" class="tab" hidden><section class="panel"><form id="sform"><div id="fields"></div><p class="muted-text" id="addrnote"></p><p>Data folder (change it in the settings file): <code id="datadir"></code></p><div class="row"><button class="btn btn-primary">Save settings</button></div></form></section></div>
+<div id="discovery" class="tab" hidden><section class="panel"><p>Mojang's discovery document, needed for 26.3 and later. Paste it here if the download failed. Saving restarts the server.</p><textarea class="input" id="doc" spellcheck="false"></textarea><br><button class="btn btn-primary" id="savedoc">Save and restart</button></section></div>
+<div id="invites" class="tab" hidden>
+ <section class="panel"><h2 class="sub">Invitations</h2><p class="muted-text">Each link creates one account, even while registration is closed.</p><p id="invnote"></p>
+  <form id="invform"><label class="form-group field">Expires in (minutes, 0 = never)<input class="input" name="minutes" type="number" min="0" max="9999999" value="10080" required></label><div class="row"><button class="btn btn-primary" id="invmake">Make invite</button></div></form>
+  <input class="input" id="invlink" readonly hidden></section>
+ <section class="panel"><div class="table-container"><table class="table"><thead><tr><th>Code</th><th>Made by</th><th>Status</th><th>Expires</th><th></th></tr></thead><tbody id="invrows"></tbody></table></div></section>
+</div>
+<div id="minecraft" class="tab" hidden>
+ <section class="panel"><h2 class="sub">Minecraft console</h2><p>Server: <span class="badge" id="mcstatus"></span></p>
+  <div class="row"><button class="btn btn-primary" data-mc="start">Start</button><button class="btn" data-mc="stop">Stop</button><button class="btn" data-mc="restart">Restart</button><button class="btn btn-danger" data-mc="kill">Kill</button></div>
+  <pre id="mclog"></pre>
+  <form id="mccmd"><div class="row"><input class="input" name="line" placeholder="Server command, e.g. say hello" autocomplete="off" required><button class="btn">Send</button></div></form></section>
+ <section class="panel"><h2 class="sub">Server files</h2>
+  <div class="row"><button type="button" class="btn" data-file="eula.txt">Edit EULA</button><button type="button" class="btn" data-file="server.properties">Edit server.properties</button></div>
+  <form id="mcfile" hidden><p class="muted-text" id="mcfilenote"></p><textarea class="input" name="content" spellcheck="false" wrap="off"></textarea><div class="row"><button class="btn btn-primary">Save file</button><button type="button" class="btn" id="mcfileclose">Close</button></div></form></section>
+ <section class="panel"><h2 class="sub">Launch settings</h2><p id="mclocked" class="muted-text">Read only. To edit here, set mc-web-settings=true in the settings file.</p>
+  <form id="mcform"><div id="mcfields"></div><div class="row"><button class="btn btn-primary" id="mcsave">Save launch settings</button></div></form></section>
+</div>
+<div id="backups" class="tab" hidden>
+ <section class="panel"><h2 class="sub">Back up now</h2><p class="muted-text">Backups are only made when you ask for one.</p>
+  <form id="bform"><label class="checkbox-container"><input type="checkbox" name="accounts" checked><span class="checkbox-box"></span><span>Accounts (logins, invites, skins, capes, signing key)</span></label><label class="checkbox-container"><input type="checkbox" name="settings" checked><span class="checkbox-box"></span><span>Settings (mcauthd.properties)</span></label><label class="checkbox-container"><input type="checkbox" name="world" checked><span class="checkbox-box"></span><span>Minecraft world (with server.properties, ops, whitelist, bans)</span></label><div class="row"><button class="btn btn-primary" id="bmake">Back up now</button></div></form>
+  <p id="bstatus"></p></section>
+ <section class="panel" id="brestore" hidden><h2 class="sub">Restore</h2><p><code id="brname"></code></p>
+  <form id="rform"><label class="checkbox-container"><input type="checkbox" name="accounts"><span class="checkbox-box"></span><span>Accounts (logins, invites, skins, capes, signing key)</span></label><label class="checkbox-container"><input type="checkbox" name="settings"><span class="checkbox-box"></span><span>Settings (mcauthd.properties)</span></label><label class="checkbox-container"><input type="checkbox" name="world"><span class="checkbox-box"></span><span>Minecraft world (with server.properties, ops, whitelist, bans)</span></label><hr><label class="checkbox-container"><input type="checkbox" name="backupFirst"><span class="checkbox-box"></span><span>Back up what you have now first</span></label>
+  <p class="muted-text" id="brnote"></p><div class="row"><button class="btn btn-danger" id="brgo">Restore</button><button type="button" class="btn" id="brcancel">Cancel</button></div></form></section>
+ <section class="panel"><h2 class="sub">Saved backups</h2><p class="muted-text">Folder: <code id="bfolder"></code></p>
+  <div class="table-container"><table class="table"><thead><tr><th>Made</th><th>Contains</th><th>Size</th><th></th></tr></thead><tbody id="brows"></tbody></table></div></section>
+ <section class="panel"><h2 class="sub">Backup settings</h2><form id="bsform">
+  <label class="form-group field">Backup folder (another drive is safest)<input class="input" name="backup-dir" required></label>
+  <label class="checkbox-container"><input type="checkbox" name="backup-download"><span class="checkbox-box"></span><span>Allow downloading backups that contain accounts or settings (password hashes and signing key)</span></label>
+  <div class="row"><button class="btn btn-primary">Save backup settings</button></div></form></section>
+</div>
+<div id="log" class="tab" hidden><section class="panel"><pre id="lines"></pre></section></div>
+<div id="server" class="tab" hidden>
+ <section class="panel"><h2 class="sub">mcauthd console</h2><pre id="conlog"></pre>
+  <form id="concmd"><div class="row"><input class="input" name="line" placeholder="mcauthd command, e.g. help" autocomplete="off" required><button class="btn">Run</button></div></form></section>
+ <section class="panel"><button class="btn" id="restart">Restart server</button> <button class="btn btn-danger" id="stop">Stop server</button></section>
+ <section class="panel"><h2 class="sub">Settings file</h2>
+  <div class="row"><button type="button" class="btn" id="cfgedit">Edit mcauthd.properties</button></div>
+  <form id="cfgfile" hidden><p class="muted-text" id="cfgnote"></p><textarea class="input" name="content" spellcheck="false" wrap="off"></textarea><div class="row"><button class="btn btn-primary">Save file</button><button type="button" class="btn" id="cfgclose">Close</button></div></form></section></div>
+</div>
+</main>
+<script src="preview.js"></script>
+<script src="invites.js"></script>
+<script>
+var $=function(id){return document.getElementById(id)},token=sessionGet(),users=[],sel=null,tab='accounts';
+function sessionGet(){try{return sessionStorage.getItem('mcauthd-admin')}catch(e){return null}}
+function loadSite(){return call('site').then(function(s){var a=$('site');a.href='http://'+location.hostname+(s.port===80?'':':'+s.port)+'/';a.hidden=!s.webPage})}
+function setToken(t){token=t;try{if(t)sessionStorage.setItem('mcauthd-admin',t);else sessionStorage.removeItem('mcauthd-admin')}catch(e){}show()}
+function show(){$('out').hidden=!!token;$('in').hidden=!token}
+function say(t){$('msg').textContent=t||''}
+function call(path,body){
+ var o={headers:{}};if(token)o.headers.Authorization='Bearer '+token;
+ if(body){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+ return fetch('admin/api/'+path,o).then(function(r){return r.json().then(function(j){
+  if(r.status===401&&path!=='login')setToken(null);
+  if(!r.ok)throw new Error(j.errorMessage||r.status);return j})})
+}
+function fail(e){say(e.message)}
+function open_(name){
+ tab=name;
+ Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(d){d.hidden=d.id!==name});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.className='nav-link'+(b.getAttribute('data-tab')===name?' active':'')});
+ if(name==='accounts')loadUsers().catch(fail);
+ if(name==='settings')loadSettings().catch(fail);
+ if(name==='discovery')call('discovery').then(function(d){$('doc').value=d.text}).catch(fail);
+ if(name==='log')loadLog().catch(fail);
+ if(name==='invites'){$('invlink').hidden=true;loadInv().catch(fail)}
+ if(name==='server')loadCon().catch(fail);
+ if(name==='minecraft')loadMc(true).catch(fail);
+ if(name==='backups'){$('brestore').hidden=true;loadBackups().catch(fail);loadBackupSettings().catch(fail)}
+}
+function el(tag,text){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function loadUsers(){return call('users').then(function(list){users=list;draw()})}
+function draw(){
+ var q=$('find').value.toLowerCase(),body=$('rows');body.textContent='';
+ users.forEach(function(u){
+  if(u.name.toLowerCase().indexOf(q)<0)return;
+  var tr=el('tr'),b=el('button','Edit');b.className='btn';
+  tr.appendChild(el('td',u.name));
+  var st=el('td');[u.admin?['ADMIN','badge-admin']:['PLAYER','badge-active']].concat(u.disabled?[['DISABLED','badge-blocked']]:[]).forEach(function(x){var s=el('span',x[0]);s.className='badge '+x[1];st.appendChild(s);st.appendChild(document.createTextNode(' '))});tr.appendChild(st);
+  b.onclick=function(){sel=u.id;draw()};var td=el('td');td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+ });
+ var u=users.filter(function(v){return v.id===sel})[0];$('edit').hidden=!u;
+ if(!u){Preview.hide();return}
+ $('ename').textContent=u.name;$('eid').textContent=u.id;
+ [['eskin',u.skin],['ecape',u.cape]].forEach(function(p){if(p[1]){if($(p[0]).getAttribute('src')!==p[1])$(p[0]).src=p[1]}else $(p[0]).removeAttribute('src')});
+ $('eskin').hidden=!u.skin;$('ecape').hidden=!u.cape;
+ Preview.show($('preview'),[$('eskin'),$('ecape')],u.skin,u.cape,u.slim);
+}
+$('eclose').onclick=function(){sel=null;say('');draw()};
+function current(){return users.filter(function(v){return v.id===sel})[0]}
+function act(op,value){
+ var u=current();if(!u)return;say('');
+ call('user',{name:u.name,op:op,value:value,slim:$('slim').checked}).then(function(r){say(r.errorMessage);return loadUsers()}).catch(fail);
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-op]'),function(b){b.onclick=function(){
+ var op=b.getAttribute('data-op'),u=current(),v;
+ if(op==='rename'){v=prompt('New name for '+u.name,u.name);if(!v)return}
+ if(op==='password'){v=prompt('New password for '+u.name+' (8+ characters, shown as you type)');if(!v)return}
+ if(op==='delete'&&!confirm('Delete '+u.name+'? This cannot be undone.'))return;
+ act(op,v);
+}});
+[['fskin','skin'],['fcape','cape']].forEach(function(p){$(p[0]).onchange=function(){
+ var input=this,file=input.files[0];if(!file)return;
+ if(file.size>65536){say('That file is too large.');return}
+ var rd=new FileReader();rd.onload=function(){act(p[1],rd.result.split(',')[1]);input.value=''};rd.readAsDataURL(file);
+}});
+var LABELS={'admin-invites':'Administrators may make invites','user-invites':'Players may make invites','user-invite-limit':'Unused invites per player (0 = no limit)','user-invite-minutes':'Player invites last (minutes, 0 = never)','server-name':'Server name shown in launchers','launcher-homepage-link':'Homepage link in launchers','launcher-register-link':'Register link in launchers','skins':'Skins','default-skin':'Default skin for players without their own','capes':'Capes','cape-upload':'Players may upload capes','web-page':'Player web page',
+ 'registration':'Open registration','chat-signing':'Chat signing','skin-preview-3d':'3D skin preview','admin-page':'This administrator website (turning it off locks you out)',
+ 'admin-bind':'Administrator listen address','admin-port':'Administrator port','invite-code':'Shared code for open registration (empty = none)',
+ 'bind':'Listen address','port':'Port','base-url':'Public address','discovery-source':'Discovery download address'};
+function field(key,value,isSwitch){
+ var l=el('label'),i=el('input');i.name=key;
+ if(isSwitch){i.type='checkbox';i.checked=value;l.className='checkbox-container';var box=el('span');box.className='checkbox-box';l.appendChild(i);l.appendChild(box);l.appendChild(el('span',LABELS[key]))}
+ else{i.type='text';i.className='input';l.className='form-group';l.style.display='block';i.value=value;l.appendChild(document.createTextNode(LABELS[key]));l.appendChild(i)}
+ $('fields').appendChild(l);
+}
+function loadSettings(){return call('settings').then(function(s){
+ $('fields').textContent='';$('datadir').textContent=s.dataDir;$('addrnote').textContent=s.addressNote;
+ Object.keys(s.switches).forEach(function(k){if(k.indexOf('backup-'))field(k,s.switches[k],true)});
+ Object.keys(s.texts).forEach(function(k){if(k.indexOf('backup-'))field(k,s.texts[k],false)});
+})}
+$('sform').onsubmit=function(e){
+ e.preventDefault();say('');var out={};
+ Array.prototype.forEach.call($('fields').querySelectorAll('input'),function(i){out[i.name]=i.type==='checkbox'?i.checked:i.value});
+ if(!out['admin-page']&&!confirm('Turn off the administrator page? You can only turn it back on in the settings file.'))return;
+ call('settings',out).then(function(r){say(r.errorMessage)}).catch(fail);
+};
+function loadLog(){return call('log').then(function(a){var p=$('lines'),end=p.scrollTop+p.clientHeight>=p.scrollHeight-5;p.textContent=a.join('\n');if(end)p.scrollTop=p.scrollHeight})}
+setInterval(function(){if(token&&tab==='log')loadLog().catch(fail);if(token&&tab==='server')loadCon().catch(fail);if(token&&tab==='minecraft')loadMc(false).catch(fail);if(token&&tab==='backups')loadBackups().catch(fail)},3000);
+var MC={'mc-dir':'Server folder','mc-jar':'Server jar','mc-java':'Java program (empty = same as mcauthd)','mc-memory':'Maximum memory',
+ 'mc-java-args':'Extra Java options','mc-args':'Server options','mc-injector':'Your own authlib-injector jar','mc-auth-url':'mcauthd address for the server (empty = automatic)'};
+function loadMc(fields){return call('mc').then(function(m){
+ var st=$('mcstatus');st.textContent=m.status.toUpperCase();st.className='badge '+(m.status==='running'?'badge-active':m.status==='stopping'?'badge-admin':'badge-blocked');
+ var p=$('mclog'),end=p.scrollTop+p.clientHeight>=p.scrollHeight-5;p.textContent=m.log.join('\n');if(end)p.scrollTop=p.scrollHeight;
+ if(!fields)return;
+ $('mcfields').textContent='';
+ Object.keys(m.texts).forEach(function(k){
+  var l=el('label'),i=el('input');l.className='form-group';l.style.display='block';i.className='input';i.name=k;i.value=m.texts[k];i.disabled=!m.editable;
+  if(k==='mc-injector')i.placeholder=m.bundled;
+  l.appendChild(document.createTextNode(MC[k]));l.appendChild(i);$('mcfields').appendChild(l);
+ });
+ var l=el('label'),i=el('input'),box=el('span');l.className='checkbox-container';box.className='checkbox-box';i.type='checkbox';i.name='mc-autostart';i.checked=m.autostart;i.disabled=!m.editable;
+ l.appendChild(i);l.appendChild(box);l.appendChild(el('span','Start with mcauthd'));$('mcfields').appendChild(l);
+ $('mclocked').hidden=m.editable;$('mcsave').hidden=!m.editable;
+})}
+Array.prototype.forEach.call(document.querySelectorAll('[data-mc]'),function(b){b.onclick=function(){
+ var op=b.getAttribute('data-mc');if(op==='kill'&&!confirm('Kill without saving? Recent world changes may be lost.'))return;
+ say('');call('mc',{op:op}).then(function(r){say(r.errorMessage);return loadMc(false)}).catch(fail);
+}});
+$('mccmd').onsubmit=function(e){e.preventDefault();var f=this;call('mc-command',{line:f.line.value}).then(function(r){say(r.errorMessage);f.reset();setTimeout(function(){loadMc(false).catch(fail)},500)}).catch(fail)};
+var mcName='';
+Array.prototype.forEach.call(document.querySelectorAll('[data-file]'),function(b){b.onclick=function(){
+ var name=b.getAttribute('data-file');say('');
+ call('mc-file',{name:name}).then(function(r){
+  mcName=name;$('mcfile').content.value=r.content;$('mcfile').hidden=false;
+  $('mcfilenote').textContent=r.path+(r.exists?'':' (not created yet: saving creates it)')+(name==='eula.txt'?'. Read https://aka.ms/MinecraftEULA before changing eula to true.':'');
+ }).catch(fail);
+}});
+$('mcfileclose').onclick=function(){$('mcfile').hidden=true};
+$('mcfile').onsubmit=function(e){e.preventDefault();say('');call('mc-file-save',{name:mcName,content:this.content.value}).then(function(r){say(r.errorMessage)}).catch(fail)};
+$('mcform').onsubmit=function(e){e.preventDefault();var out={};
+ Array.prototype.forEach.call($('mcfields').querySelectorAll('input'),function(i){out[i.name]=i.type==='checkbox'?i.checked:i.value});
+ call('mc-settings',out).then(function(r){say(r.errorMessage)}).catch(fail);
+};
+$('find').oninput=draw;
+$('login').onsubmit=function(e){e.preventDefault();say('');var f=this;call('login',{username:f.u.value,password:f.p.value}).then(function(r){f.reset();setToken(r.token);open_('accounts');return loadSite()}).catch(fail)};
+$('add').onsubmit=function(e){e.preventDefault();say('');var f=this;call('user-add',{name:f.n.value,password:f.p.value}).then(function(r){say(r.errorMessage);f.reset();return loadUsers()}).catch(fail)};
+Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.onclick=function(){say('');open_(b.getAttribute('data-tab'))}});
+$('logout').onclick=function(){call('logout',{}).catch(fail);setToken(null)};
+$('savedoc').onclick=function(){call('discovery',{text:$('doc').value}).then(function(r){say(r.errorMessage)}).catch(fail)};
+function inviteLink(v,code){return (v.linkBase||location.protocol+'//'+location.hostname+(v.port===80?'':':'+v.port))+'/register?invite='+code}
+function loadInv(){return call('invites').then(function(v){
+ $('invmake').disabled=!v.allowed;
+ $('invnote').textContent=!v.webPage?'The player web page is off, so invite links do not work.':v.allowed?'':'Administrator invites are turned off on the Settings tab.';
+ Invite.rows($('invrows'),v.list,true,function(code){return inviteLink(v,code)},function(link){Invite.copy($('invlink'),link,say)},
+  function(code){call('invite-revoke',{code:code}).then(function(r){say(r.errorMessage);return loadInv()}).catch(fail)});
+ return v;
+})}
+$('invform').onsubmit=function(e){e.preventDefault();say('');call('invite-create',{minutes:String(this.minutes.value)}).then(function(r){return loadInv().then(function(v){Invite.copy($('invlink'),inviteLink(v,r.code),say)})}).catch(fail)};
+function loadCon(){return call('log').then(function(a){var p=$('conlog'),end=p.scrollTop+p.clientHeight>=p.scrollHeight-5;p.textContent=a.join('\n');if(end)p.scrollTop=p.scrollHeight})}
+$('concmd').onsubmit=function(e){e.preventDefault();say('');var f=this,line=f.line.value;
+ if(line.trim().toLowerCase()==='stop'&&!confirm('Stop mcauthd? It cannot be started again from this page.'))return;
+ call('console',{line:line}).then(function(r){say(r.errorMessage);f.reset();return loadCon().then(function(){$('conlog').scrollTop=$('conlog').scrollHeight})}).catch(fail);
+};
+function loadCfg(){return call('config-file',{}).then(function(r){$('cfgfile').content.value=r.content;$('cfgnote').textContent=r.path;$('cfgfile').hidden=false})}
+$('cfgedit').onclick=function(){say('');loadCfg().catch(fail)};
+$('cfgclose').onclick=function(){$('cfgfile').hidden=true};
+$('cfgfile').onsubmit=function(e){e.preventDefault();say('');var text=this.content.value;
+ if(/^\s*admin-page\s*[=:]\s*false/m.test(text)&&!confirm('Turn off the administrator page? You can only turn it back on in the settings file.'))return;
+ call('config-file-save',{content:text}).then(function(r){say(r.errorMessage)}).catch(fail);
+};
+$('restart').onclick=function(){if(confirm('Restart the server?'))call('restart',{}).then(function(r){say(r.errorMessage)}).catch(fail)};
+$('stop').onclick=function(){if(confirm('Stop the server? It cannot be started again from this page.'))call('stop',{}).then(function(r){say(r.errorMessage)}).catch(fail)};
+var PARTS={accounts:'Accounts',settings:'Settings',world:'World'},brName='',bState=null;
+function sizeText(n){return n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB'}
+function when(t){return new Date(t).toLocaleString()}
+var brows='';
+function loadBackups(){return call('backups').then(function(v){
+ bState=v;$('bfolder').textContent=v.folder;
+ var s=$('bstatus');s.textContent=v.busy?'Working: '+v.busy+' is running...':v.last;s.className=!v.busy&&!v.lastOk?'error-text':'';
+ $('bmake').disabled=!!v.busy;restoreNote();
+ // Redrawn only when something changed, so a button is not replaced while it is being clicked
+ var key=JSON.stringify([v.list,v.download,!!v.busy]);if(key===brows)return;brows=key;
+ var body=$('brows');body.textContent='';
+ if(!v.list.length){var none=el('td','No backups yet.');none.colSpan=4;var r=el('tr');r.appendChild(none);body.appendChild(r)}
+ v.list.forEach(function(b){
+  var tr=el('tr'),td=el('td');
+  tr.appendChild(el('td',when(b.time)));tr.appendChild(el('td',b.parts.map(function(p){return PARTS[p]}).join(', ')));tr.appendChild(el('td',sizeText(b.size)));
+  function button(text,cls,fn){var x=el('button',text);x.type='button';x.className='btn '+cls;x.disabled=!!v.busy;x.onclick=fn;td.appendChild(x);td.appendChild(document.createTextNode(' '));return x}
+  button('Restore','',function(){askRestore(b)});
+  var d=button('Download','',function(){say('');call('backup-link',{name:b.name}).then(function(r){var a=el('a');a.href=r.url;a.download=b.name;document.body.appendChild(a);a.click();a.remove()}).catch(fail)});
+  if(!v.download&&(b.parts.indexOf('accounts')>=0||b.parts.indexOf('settings')>=0)){d.disabled=true;d.title='Turned off in the backup settings below'}
+  button('Delete','btn-danger',function(){if(!confirm('Delete the backup from '+when(b.time)+'? This cannot be undone.'))return;say('');call('backup-delete',{name:b.name}).then(function(r){say(r.errorMessage);$('brestore').hidden=true;return loadBackups()}).catch(fail)});
+  tr.appendChild(td);body.appendChild(tr);
+ });
+})}
+function askRestore(b){
+ var f=$('rform');brName=b.name;$('brname').textContent=b.name;
+ Object.keys(PARTS).forEach(function(p){var i=f.elements[p],has=b.parts.indexOf(p)>=0;i.checked=has;i.parentNode.hidden=!has});
+ f.elements.backupFirst.checked=true;$('brestore').hidden=false;restoreNote();$('brestore').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function restoreNote(){
+ if($('brestore').hidden||!bState)return;
+ var f=$('rform'),n=[],blocked=f.elements.world.checked&&bState.mcRunning;
+ if(blocked)n.push('Stop the Minecraft server (Minecraft tab) before restoring the world.');
+ if(f.elements.accounts.checked)n.push('Accounts go back to how they were then. Everyone has to sign in again and unused invites are removed.');
+ if(f.elements.settings.checked)n.push('Settings restart mcauthd. Unless mc-web-settings=true, the mc- lines stay as they are now.');
+ else if(f.elements.accounts.checked)n.push('mcauthd restarts afterwards.');
+ $('brnote').textContent=n.join(' ');$('brgo').disabled=blocked||!!bState.busy;
+}
+$('rform').onchange=restoreNote;
+$('brcancel').onclick=function(){$('brestore').hidden=true};
+$('rform').onsubmit=function(e){e.preventDefault();say('');var f=this,out={name:brName,backupFirst:f.elements.backupFirst.checked};
+ Object.keys(PARTS).forEach(function(p){out[p]=f.elements[p].checked});
+ var what=Object.keys(PARTS).filter(function(p){return out[p]}).map(function(p){return PARTS[p]});
+ if(!what.length){say('Choose what to restore.');return}
+ if(!confirm('Replace the current '+what.join(', ').toLowerCase()+' with this backup?'))return;
+ call('backup-restore',out).then(function(r){say(r.errorMessage);$('brestore').hidden=true;return loadBackups()}).catch(fail);
+};
+$('bform').onsubmit=function(e){e.preventDefault();say('');var f=this,out={};
+ Object.keys(PARTS).forEach(function(p){out[p]=f.elements[p].checked});
+ call('backup-create',out).then(function(){return loadBackups()}).catch(fail);
+};
+function loadBackupSettings(){return call('settings').then(function(s){var f=$('bsform');f.elements['backup-dir'].value=s.texts['backup-dir'];f.elements['backup-download'].checked=s.switches['backup-download']})}
+$('bsform').onsubmit=function(e){e.preventDefault();say('');var f=this;
+ call('settings',{'backup-dir':f.elements['backup-dir'].value,'backup-download':f.elements['backup-download'].checked}).then(function(r){say(r.errorMessage);return loadBackups()}).catch(fail);
+};
+show();if(token){open_('accounts');loadSite().catch(fail)}
+</script></body></html>
