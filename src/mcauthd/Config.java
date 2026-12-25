@@ -26,6 +26,7 @@ final class Config {
     volatile String defaultSkinFile;
     volatile String backupDir;
     volatile boolean backupDownload;
+    volatile boolean logFiles;
     volatile boolean homepageLink, registerLink;
     Path file;
 
@@ -65,6 +66,7 @@ final class Config {
         {"backup-download", "false", "Let the administrator website download backups that hold accounts or settings (password hashes and the signing key)."},
         {"launcher-homepage-link", "true", "Launchers show a Homepage link to base-url (needs the web page)."},
         {"launcher-register-link", "true", "Launchers show a Register link while registration is open or invites are on."},
+        {"log-files", "true", "Save the console to logs/latest.log (older runs are packed into logs/YYYY-MM-DD-#.log.gz). Takes effect when mcauthd starts."},
         {"server-name", "mcauthd", "The name launchers show for this authentication server."},
         {"default-skin", "true", "Players who have not uploaded a skin get the server's default skin."},
         {"default-skin-file", "", "Your own default skin, a 64x64 PNG (empty = the built-in Steve)."},
@@ -114,6 +116,7 @@ final class Config {
         backupDir = p.getProperty("backup-dir", "backups").trim();
         if (backupDir.isEmpty()) backupDir = "backups";
         backupDownload = on(p, "backup-download");
+        logFiles = on(p, "log-files");
         homepageLink = on(p, "launcher-homepage-link");
         registerLink = on(p, "launcher-register-link");
         mcDir = p.getProperty("mc-dir", "minecraft_server").trim();

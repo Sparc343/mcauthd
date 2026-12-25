@@ -106,6 +106,12 @@ The Server tab of the administrator website has the mcauthd console and a button
 `mcauthd.properties`. The same checks as on the Settings tab apply, and the `mc-` lines can
 only be changed there if the file already has `mc-web-settings=true`.
 
+## Logs
+Everything shown in the console is saved to `logs/latest.log` next to `mcauthd.jar`, including the
+Minecraft server's output. At each start the previous `latest.log` becomes `logs/YYYY-MM-DD-#.log.gz`
+(the day it was last written; # counts up), holding `YYYY-MM-DD-#.log`, as on the vanilla server.
+Nothing is deleted by mcauthd. `log-files=false` turns it off (at next start).
+
 ## Backups
 
 Backups are **manual only**: nothing runs on a schedule, and mcauthd never deletes one by itself.

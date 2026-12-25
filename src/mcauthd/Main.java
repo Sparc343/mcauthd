@@ -32,6 +32,7 @@ public final class Main {
     /** Usage: java -jar mcauthd.jar [nogui] [settings-file] */
     public static void main(String[] args) {
         Log.install();
+        Log.toFiles(home().resolve("logs"));
         boolean gui = true;
         Path settings = null;
         for (String a : args) {
@@ -134,6 +135,7 @@ public final class Main {
 
     private static void start(Path settings, Window window) throws Exception {
         final Config cfg = Config.load(settings);
+        if (!cfg.logFiles) Log.stopFiles();
         final Store store = new Store(cfg.dataDir);
         System.out.println("Loading keys...");
 

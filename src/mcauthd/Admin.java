@@ -41,7 +41,7 @@ final class Admin {
 
     private static final String[] SWITCHES = {"skins", "default-skin", "capes", "cape-upload", "web-page",
         "registration", "admin-invites", "user-invites", "chat-signing", "skin-preview-3d", "admin-page",
-        "backup-download", "launcher-homepage-link", "launcher-register-link"};
+        "backup-download", "log-files", "launcher-homepage-link", "launcher-register-link"};
     private static final String[] TEXTS = {"server-name", "user-invite-limit", "user-invite-minutes", "invite-code", "bind", "port", "base-url", "admin-bind", "admin-port",
         "discovery-source", "backup-dir"};
     private static final List<String> NEEDS_RESTART = Arrays.asList("bind", "port", "base-url",
